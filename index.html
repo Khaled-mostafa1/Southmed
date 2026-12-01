@@ -1027,5 +1027,53 @@ inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&e
 })();
 </script>
 
+
+<!-- ======================================================================
+     BEHAVIOR TRACKING (Step 01) — records what the visitor did on the site
+     and appends it to the Lead Description when the form is submitted.
+     Nothing here changes the existing code; it only listens.
+     ====================================================================== -->
+<script id="BEHAVIOR-TRACKING">
+(function(){
+"use strict";
+var KEY="sm_behavior",U=window.UNITS||[],form=document.getElementById("f"),grid=document.getElementById("grid");
+if(!form||!grid||!U.length)return;
+var S={views:{},calc:false};
+try{var old=JSON.parse(sessionStorage.getItem(KEY)||"null");if(old&&old.views)S=old}catch(e){}
+function save(){try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* 1) unit opened (card photo or "View details") */
+grid.addEventListener("click",function(e){
+  if(e.target.closest("[data-f]"))return;            /* the heart is not a "view" */
+  var d=e.target.closest("[data-d]");
+  if(d){var n=(U[+d.dataset.d]||{}).n;if(n){S.views[n]=(S.views[n]||0)+1;save()}}
+},true);
+
+/* 2) payment calculator used */
+["cu","cd","cy"].forEach(function(id){var el=document.getElementById(id);
+  if(el)el.addEventListener("input",function(){if(!S.calc){S.calc=true;save()}})});
+
+/* 3) favorites are read at submit time from the site's own storage */
+function favs(){var out=[];try{var f=JSON.parse(localStorage.getItem("sm_fav")||"{}");
+  Object.keys(f).forEach(function(i){if(f[i]&&U[i])out.push(U[i].n)})}catch(e){}return out}
+
+function summary(){
+  var v=Object.keys(S.views).map(function(n){return n+" x"+S.views[n]});
+  var f=favs(),p=[];
+  if(v.length)p.push("Viewed: "+v.join(", "));
+  if(f.length)p.push("Favorites: "+f.join(", "));
+  if(S.calc)p.push("Used payment calculator");
+  return p.length?" | Behavior: "+p.join("; "):""}
+
+/* appended LAST (this script loads after the others), only if the form really submits */
+form.addEventListener("submit",function(e){
+  if(e.defaultPrevented)return;
+  var d=document.getElementById("descf");if(!d)return;
+  var s=summary();if(s&&d.value.indexOf(" | Behavior:")<0)d.value+=s;
+  S={views:{},calc:false};save();
+});
+})();
+</script>
+
 </body>
 </html>
