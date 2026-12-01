@@ -295,6 +295,13 @@ dialog::backdrop{background:rgba(2,20,24,.78);-webkit-backdrop-filter:blur(4px);
 .fq button{border:1px solid rgba(245,239,227,.3);background:transparent;color:inherit;padding:9px 16px;border-radius:999px;font:400 13px var(--sans);cursor:pointer;transition:all .25s}
 .fq button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#2a0f08}
 </style>
+
+<!-- Data 360 web tracking: consent promise first, then the Salesforce beacon script -->
+<script>
+window.SM_CONSENT=new Promise(function(r){window.__smConsentResolve=r});
+try{var _c=localStorage.getItem("sm_track_consent");if(_c==="in"||_c==="out")window.__smConsentResolve(_c)}catch(e){}
+</script>
+<script src="https://cdn.c360a.salesforce.com/beacon/c360a/fe86a8ea-c98c-4316-a3fa-e8c9c9ed28f7/scripts/c360a.min.js"></script>
 </head>
 <body>
 
@@ -1075,5 +1082,30 @@ form.addEventListener("submit",function(e){
 })();
 </script>
 
+
+<style id="CONSENT-CSS">
+#smk{position:fixed;left:16px;bottom:16px;z-index:70;max-width:400px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);padding:18px 20px;font:400 14px/1.5 var(--sans);display:none}
+#smk.on{display:block}
+#smk b{display:block;font:600 20px var(--serif);margin-bottom:4px}
+#smk p{margin:0 0 12px;color:var(--mut)}
+#smk .r{display:flex;gap:10px}
+#smk button{flex:1;padding:10px 14px;font:500 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+#smk button.y{background:linear-gradient(135deg,var(--accent2),var(--accent));border-color:transparent;color:#2a0f08}
+@media(max-width:520px){#smk{left:12px;right:12px;bottom:12px;max-width:none}}
+</style>
+
+<div id="smk" role="dialog" aria-label="Analytics consent"><b>Help us improve</b><p>We note which residences you look at, so an advisor can prepare for your viewing. You can decline and still use the site.</p><div class="r"><button type="button" class="n" id="smk-n">Decline</button><button type="button" class="y" id="smk-y">Accept</button></div></div>
+<script id="CONSENT-JS">
+(function(){
+var box=document.getElementById("smk"),stored=null;
+try{stored=localStorage.getItem("sm_track_consent")}catch(e){}
+if(stored==="in"||stored==="out")return;
+box.classList.add("on");
+function choose(v){try{localStorage.setItem("sm_track_consent",v)}catch(e){}
+ box.classList.remove("on");if(window.__smConsentResolve)window.__smConsentResolve(v)}
+document.getElementById("smk-y").onclick=function(){choose("in")};
+document.getElementById("smk-n").onclick=function(){choose("out")};
+})();
+</script>
 </body>
 </html>
